@@ -1,0 +1,62 @@
+<Window x:Class="MediaWidget.MainWindow"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        Title="Polaks Media Widget"
+        WindowStyle="None" AllowsTransparency="True" Background="Transparent"
+        ResizeMode="NoResize" ShowInTaskbar="False" ShowActivated="False"
+        Width="400" Height="48"
+        FontFamily="{StaticResource TextFont}" UseLayoutRounding="True">
+
+    <Grid x:Name="Root" Background="#01000000" MouseDown="Root_MouseDown" Height="40"
+          HorizontalAlignment="Left" VerticalAlignment="Center"
+          MouseEnter="Root_MouseEnter" MouseLeave="Root_MouseLeave">
+        <Border x:Name="HoverLayer" Background="{DynamicResource Hover}" CornerRadius="6" Opacity="0"/>
+
+        <StackPanel x:Name="Row" Orientation="Horizontal" VerticalAlignment="Center" Margin="4,0,2,0">
+
+            <StackPanel x:Name="InfoArea" Orientation="Horizontal" Background="Transparent"
+                        MouseLeftButtonUp="InfoArea_Click">
+                <Grid x:Name="CoverBox" Width="30" Height="30" VerticalAlignment="Center">
+                    <Border CornerRadius="4" Background="#33808080"/>
+                    <TextBlock Text="&#xE8D6;" FontFamily="{StaticResource IconFont}" FontSize="13"
+                               Foreground="{DynamicResource Fg}" Opacity="0.6"
+                               HorizontalAlignment="Center" VerticalAlignment="Center"/>
+                    <Image x:Name="Cover" Stretch="UniformToFill" RenderOptions.BitmapScalingMode="HighQuality">
+                        <Image.Clip>
+                            <RectangleGeometry Rect="0,0,30,30" RadiusX="4" RadiusY="4"/>
+                        </Image.Clip>
+                    </Image>
+                </Grid>
+
+                <StackPanel x:Name="InfoPanel" VerticalAlignment="Center" Margin="8,0,6,0" MaxWidth="170" MinWidth="40">
+                    <Grid x:Name="TitleHost" ClipToBounds="True">
+                        <TextBlock x:Name="TitleText" Text="Medien" FontSize="12" FontWeight="SemiBold"
+                                   Foreground="{DynamicResource Fg}" TextTrimming="CharacterEllipsis"
+                                   HorizontalAlignment="Left"/>
+                    </Grid>
+                    <TextBlock x:Name="ArtistText" FontSize="11" Foreground="{DynamicResource FgSecondary}"
+                               TextTrimming="CharacterEllipsis"/>
+                </StackPanel>
+            </StackPanel>
+
+            <StackPanel x:Name="ButtonsPanel" Orientation="Horizontal">
+                <Button x:Name="PrevBtn" Style="{StaticResource IconButton}" Content="&#xE892;" Click="Prev_Click"/>
+                <Button x:Name="PlayPauseBtn" Style="{StaticResource IconButton}" Content="&#xE768;" FontSize="14" Click="PlayPause_Click"/>
+                <Button x:Name="NextBtn" Style="{StaticResource IconButton}" Content="&#xE893;" Click="Next_Click"/>
+            </StackPanel>
+
+            <Button x:Name="ToggleBtn" Style="{StaticResource IconButton}" Width="18" FontSize="9"
+                    Content="&#xE76B;" Click="Toggle_Click"/>
+        </StackPanel>
+
+        <Grid x:Name="ProgressTrack" Height="2" VerticalAlignment="Bottom" Margin="42,0,8,3" IsHitTestVisible="False"
+              Visibility="Collapsed">
+            <Border CornerRadius="1" Background="{DynamicResource Divider}"/>
+            <Border x:Name="ProgressFill" CornerRadius="1" Background="{DynamicResource Accent}" RenderTransformOrigin="0,0.5">
+                <Border.RenderTransform>
+                    <ScaleTransform x:Name="ProgressScale" ScaleX="0"/>
+                </Border.RenderTransform>
+            </Border>
+        </Grid>
+    </Grid>
+</Window>
