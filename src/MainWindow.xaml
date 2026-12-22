@@ -30,7 +30,7 @@
 
                 <StackPanel x:Name="InfoPanel" VerticalAlignment="Center" Margin="8,0,6,0" MaxWidth="170" MinWidth="40">
                     <Grid x:Name="TitleHost" ClipToBounds="True">
-                        <TextBlock x:Name="TitleText" Text="Medien" FontSize="12" FontWeight="SemiBold"
+                        <TextBlock x:Name="TitleText" Text="{DynamicResource L.Media}" FontSize="12" FontWeight="SemiBold"
                                    Foreground="{DynamicResource Fg}" TextTrimming="CharacterEllipsis"
                                    HorizontalAlignment="Left"/>
                     </Grid>

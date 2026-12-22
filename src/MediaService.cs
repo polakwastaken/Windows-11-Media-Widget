@@ -234,13 +234,6 @@ namespace MediaWidget
             Changed?.Invoke(MediaChange.Sources);
         }
 
-        public void SimulateTrack(string title, string artist)
-        {
-            Title = title;
-            Artist = artist;
-            Changed?.Invoke(MediaChange.Track);
-        }
-
         public void SelectNext()
         {
             var list = _sources.Values.OrderBy(s => s.Name).ToList();

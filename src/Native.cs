@@ -72,6 +72,9 @@ namespace MediaWidget
             SetWindowPos(hwnd, HWND_TOP, p.X + x, p.Y, width, h, SWP_NOACTIVATE);
         }
 
+        public static void MakeTopmost(IntPtr hwnd) =>
+            SetWindowPos(hwnd, new IntPtr(-1), 0, 0, 0, 0, SWP_NOMOVE | SWP_NOSIZE | SWP_NOACTIVATE);
+
         public static void RaiseInParent(IntPtr hwnd) =>
             SetWindowPos(hwnd, HWND_TOP, 0, 0, 0, 0, SWP_NOMOVE | SWP_NOSIZE | SWP_NOACTIVATE | SWP_ASYNCWINDOWPOS);
 

@@ -34,6 +34,7 @@
   Jedes Kürzel gilt entweder nur über dem Widget oder überall in Windows.
 - **Windows-11-Optik:** Acryl, Mica, Akzentfarbe, hell und dunkel
 - **Songwechsel-Hinweis** in der Taskleiste, ausblenden nach 30 Sekunden ohne Wiedergabe
+- **Deutsch und Englisch:** richtet sich nach der Windows-Sprache, umstellbar in den Einstellungen
 - **Sparsam:** etwa 1 % eines CPU-Kerns bei laufender Musik
 
 ## Bedienung
@@ -92,6 +93,7 @@ Windows media controls. It sits in the Windows 11 taskbar next to the weather, t
 - Several media sources, each of them can be hidden
 - Hotkeys: single keys, combos like `K + L`, mouse wheel, middle and side buttons, either only over the widget or system-wide
 - Windows 11 look: acrylic, mica, accent colour, light and dark
+- German and English, follows the Windows language or can be set in the settings
 - Uses about 1 % of one CPU core while music is playing
 
 Download the latest `.exe` from [Releases](https://github.com/polakwastaken/Windows-11-Media-Widget/releases).

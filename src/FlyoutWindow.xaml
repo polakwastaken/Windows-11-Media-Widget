@@ -83,12 +83,12 @@
                 <!-- Steuerung -->
                 <StackPanel Orientation="Horizontal" HorizontalAlignment="Center" Margin="0,2,0,0">
                     <ToggleButton x:Name="ShuffleBtn" Style="{StaticResource StateToggle}" Content="&#xE8B1;"
-                                  ToolTip="Zufallswiedergabe" Click="Shuffle_Click" Margin="0,0,4,0" Width="34" Height="34" FontSize="14"/>
+                                  ToolTip="{DynamicResource L.Shuffle}" Click="Shuffle_Click" Margin="0,0,4,0" Width="34" Height="34" FontSize="14"/>
                     <Button x:Name="PrevBtn" Style="{StaticResource IconButtonLarge}" Content="&#xE892;" Click="Prev_Click" Width="36" Height="36" FontSize="14"/>
                     <Button x:Name="PlayBtn" Style="{StaticResource PlayButton}" Content="&#xE768;" Click="PlayPause_Click" Width="40" Height="40" FontSize="15" Margin="8,0"/>
                     <Button x:Name="NextBtn" Style="{StaticResource IconButtonLarge}" Content="&#xE893;" Click="Next_Click" Width="36" Height="36" FontSize="14"/>
                     <ToggleButton x:Name="RepeatBtn" Style="{StaticResource StateToggle}" Content="&#xE8EE;"
-                                  ToolTip="Wiederholen" Click="Repeat_Click" Margin="4,0,0,0" Width="34" Height="34" FontSize="14"/>
+                                  ToolTip="{DynamicResource L.Repeat}" Click="Repeat_Click" Margin="4,0,0,0" Width="34" Height="34" FontSize="14"/>
                 </StackPanel>
 
                 <!-- Lautstärke -->
@@ -116,11 +116,11 @@
                         <StackPanel Orientation="Horizontal">
                             <TextBlock Text="&#xE8A7;" FontFamily="{StaticResource IconFont}" FontSize="11"
                                        VerticalAlignment="Center" Margin="0,0,7,0"/>
-                            <TextBlock x:Name="OpenAppText" Text="Spotify öffnen" VerticalAlignment="Center"/>
+                            <TextBlock x:Name="OpenAppText" Text="{DynamicResource L.OpenSpotify}" VerticalAlignment="Center"/>
                         </StackPanel>
                     </Button>
                     <Button Style="{StaticResource IconButton}" Content="&#xE713;" HorizontalAlignment="Right" FontSize="13"
-                            Width="32" Height="32" Margin="0,0,-8,0" ToolTip="Einstellungen" Click="Settings_Click"/>
+                            Width="32" Height="32" Margin="0,0,-8,0" ToolTip="{DynamicResource L.Settings}" Click="Settings_Click"/>
                 </Grid>
             </StackPanel>
         </Grid>

@@ -83,17 +83,17 @@
             <!-- Navigation -->
             <DockPanel Grid.Row="1" Margin="8,4,8,12" LastChildFill="False">
                 <RadioButton x:Name="NavDisplay" DockPanel.Dock="Top" Style="{StaticResource NavItem}"
-                             Tag="&#xE790;" Content="Anzeige" IsChecked="True" Checked="Nav_Checked"/>
+                             Tag="&#xE790;" Content="{DynamicResource L.Display}" IsChecked="True" Checked="Nav_Checked"/>
                 <RadioButton x:Name="NavPosition" DockPanel.Dock="Top" Style="{StaticResource NavItem}"
-                             Tag="&#xE8A0;" Content="Position" Checked="Nav_Checked"/>
+                             Tag="&#xE8A0;" Content="{DynamicResource L.Position}" Checked="Nav_Checked"/>
                 <RadioButton x:Name="NavSources" DockPanel.Dock="Top" Style="{StaticResource NavItem}"
-                             Tag="&#xE93C;" Content="Quellen" Checked="Nav_Checked"/>
+                             Tag="&#xE93C;" Content="{DynamicResource L.Sources}" Checked="Nav_Checked"/>
                 <RadioButton x:Name="NavHotkeys" DockPanel.Dock="Top" Style="{StaticResource NavItem}"
-                             Tag="&#xE765;" Content="Tastenkürzel" Checked="Nav_Checked"/>
+                             Tag="&#xE765;" Content="{DynamicResource L.Hotkeys}" Checked="Nav_Checked"/>
                 <RadioButton x:Name="NavSystem" DockPanel.Dock="Top" Style="{StaticResource NavItem}"
-                             Tag="&#xE770;" Content="System" Checked="Nav_Checked"/>
+                             Tag="&#xE770;" Content="{DynamicResource L.System}" Checked="Nav_Checked"/>
                 <RadioButton x:Name="NavAbout" DockPanel.Dock="Bottom" Style="{StaticResource NavItem}"
-                             Tag="&#xE946;" Content="Über" Checked="Nav_Checked"/>
+                             Tag="&#xE946;" Content="{DynamicResource L.About}" Checked="Nav_Checked"/>
             </DockPanel>
 
             <!-- Inhalt -->
@@ -104,32 +104,32 @@
                     <!-- Anzeige -->
                     <ScrollViewer x:Name="PageDisplay" VerticalScrollBarVisibility="Auto">
                         <StackPanel Style="{StaticResource PageContent}">
-                            <TextBlock Text="Anzeige" Style="{StaticResource PageTitle}"/>
+                            <TextBlock Text="{DynamicResource L.Display}" Style="{StaticResource PageTitle}"/>
                             <Border Style="{StaticResource Group}">
                                 <StackPanel>
                                     <DockPanel Style="{StaticResource Row}">
                                         <TextBlock Text="&#xE8D2;" Style="{StaticResource RowIcon}"/>
                                         <ToggleButton x:Name="ShowTitleSwitch" DockPanel.Dock="Right" Style="{StaticResource ToggleSwitch}" Click="Setting_Click" VerticalAlignment="Center"/>
-                                        <StackPanel Style="{StaticResource RowLabel}"><TextBlock Text="Titel" Style="{StaticResource RowTitle}"/></StackPanel>
+                                        <StackPanel Style="{StaticResource RowLabel}"><TextBlock Text="{DynamicResource L.Title}" Style="{StaticResource RowTitle}"/></StackPanel>
                                     </DockPanel>
                                     <Border Style="{StaticResource Sep}"/>
                                     <DockPanel Style="{StaticResource Row}">
                                         <TextBlock Text="&#xE77B;" Style="{StaticResource RowIcon}"/>
                                         <ToggleButton x:Name="ShowArtistSwitch" DockPanel.Dock="Right" Style="{StaticResource ToggleSwitch}" Click="Setting_Click" VerticalAlignment="Center"/>
-                                        <StackPanel Style="{StaticResource RowLabel}"><TextBlock Text="Künstler" Style="{StaticResource RowTitle}"/></StackPanel>
+                                        <StackPanel Style="{StaticResource RowLabel}"><TextBlock Text="{DynamicResource L.Artist}" Style="{StaticResource RowTitle}"/></StackPanel>
                                     </DockPanel>
                                     <Border Style="{StaticResource Sep}"/>
                                     <DockPanel Style="{StaticResource Row}">
                                         <TextBlock Text="&#xEB9F;" Style="{StaticResource RowIcon}"/>
                                         <ToggleButton x:Name="ShowCoverSwitch" DockPanel.Dock="Right" Style="{StaticResource ToggleSwitch}" Click="Setting_Click" VerticalAlignment="Center"/>
-                                        <StackPanel Style="{StaticResource RowLabel}"><TextBlock Text="Cover" Style="{StaticResource RowTitle}"/></StackPanel>
+                                        <StackPanel Style="{StaticResource RowLabel}"><TextBlock Text="{DynamicResource L.Cover}" Style="{StaticResource RowTitle}"/></StackPanel>
                                     </DockPanel>
                                     <Border Style="{StaticResource Sep}"/>
                                     <DockPanel Style="{StaticResource Row}">
                                         <TextBlock Text="&#xE9F5;" Style="{StaticResource RowIcon}"/>
                                         <ToggleButton x:Name="ShowProgressSwitch" DockPanel.Dock="Right" Style="{StaticResource ToggleSwitch}" Click="Setting_Click" VerticalAlignment="Center"/>
                                         <StackPanel Style="{StaticResource RowLabel}">
-                                            <TextBlock Text="Fortschrittsbalken" Style="{StaticResource RowTitle}"/>
+                                            <TextBlock Text="{DynamicResource L.Progress}" Style="{StaticResource RowTitle}"/>
                                         </StackPanel>
                                     </DockPanel>
                                     <Border Style="{StaticResource Sep}"/>
@@ -137,8 +137,8 @@
                                         <TextBlock Text="&#xE708;" Style="{StaticResource RowIcon}"/>
                                         <ToggleButton x:Name="HidePausedSwitch" DockPanel.Dock="Right" Style="{StaticResource ToggleSwitch}" Click="Setting_Click" VerticalAlignment="Center"/>
                                         <StackPanel Style="{StaticResource RowLabel}">
-                                            <TextBlock Text="Bei Stille ausblenden" Style="{StaticResource RowTitle}"/>
-                                            <TextBlock Text="Nach 30 Sekunden ohne Wiedergabe" Style="{StaticResource RowDesc}"/>
+                                            <TextBlock Text="{DynamicResource L.HideSilent}" Style="{StaticResource RowTitle}"/>
+                                            <TextBlock Text="{DynamicResource L.HideSilentDesc}" Style="{StaticResource RowDesc}"/>
                                         </StackPanel>
                                     </DockPanel>
                                     <Border Style="{StaticResource Sep}"/>
@@ -146,8 +146,8 @@
                                         <TextBlock Text="&#xE7E7;" Style="{StaticResource RowIcon}"/>
                                         <ToggleButton x:Name="ToastSwitch" DockPanel.Dock="Right" Style="{StaticResource ToggleSwitch}" Click="Setting_Click" VerticalAlignment="Center"/>
                                         <StackPanel Style="{StaticResource RowLabel}">
-                                            <TextBlock Text="Hinweis bei Songwechsel" Style="{StaticResource RowTitle}"/>
-                                            <TextBlock Text="Titel kurz in der Taskleiste ausklappen, wenn er ausgeblendet ist" Style="{StaticResource RowDesc}"/>
+                                            <TextBlock Text="{DynamicResource L.SongToast}" Style="{StaticResource RowTitle}"/>
+                                            <TextBlock Text="{DynamicResource L.SongToastDesc}" Style="{StaticResource RowDesc}"/>
                                         </StackPanel>
                                     </DockPanel>
                                 </StackPanel>
@@ -158,28 +158,28 @@
                     <!-- Position -->
                     <ScrollViewer x:Name="PagePosition" VerticalScrollBarVisibility="Auto" Visibility="Collapsed">
                         <StackPanel Style="{StaticResource PageContent}">
-                            <TextBlock Text="Position" Style="{StaticResource PageTitle}"/>
+                            <TextBlock Text="{DynamicResource L.Position}" Style="{StaticResource PageTitle}"/>
                             <Border Style="{StaticResource Group}">
                                 <StackPanel>
                                     <DockPanel Style="{StaticResource Row}">
                                         <TextBlock Text="&#xE8A0;" Style="{StaticResource RowIcon}"/>
                                         <StackPanel DockPanel.Dock="Right" Orientation="Horizontal" VerticalAlignment="Center">
                                             <RadioButton x:Name="PlaceLeft" GroupName="Placement" Style="{StaticResource Segment}"
-                                                         Content="Links" Click="Placement_Click" Margin="0,0,6,0"/>
+                                                         Content="{DynamicResource L.Left}" Click="Placement_Click" Margin="0,0,6,0"/>
                                             <RadioButton x:Name="PlaceStart" GroupName="Placement" Style="{StaticResource Segment}"
-                                                         Content="Neben Start" Click="Placement_Click" Margin="0,0,6,0"/>
+                                                         Content="{DynamicResource L.NextToStart}" Click="Placement_Click" Margin="0,0,6,0"/>
                                             <RadioButton x:Name="PlaceRight" GroupName="Placement" Style="{StaticResource Segment}"
-                                                         Content="Rechts" Click="Placement_Click" Margin="0"/>
+                                                         Content="{DynamicResource L.Right}" Click="Placement_Click" Margin="0"/>
                                         </StackPanel>
                                         <StackPanel Style="{StaticResource RowLabel}">
-                                            <TextBlock Text="Seite" Style="{StaticResource RowTitle}"/>
+                                            <TextBlock Text="{DynamicResource L.Side}" Style="{StaticResource RowTitle}"/>
                                         </StackPanel>
                                     </DockPanel>
                                     <Border Style="{StaticResource Sep}"/>
                                     <DockPanel Style="{StaticResource Row}">
                                         <TextBlock Text="&#xE7F4;" Style="{StaticResource RowIcon}"/>
                                         <StackPanel x:Name="MonitorPanel" DockPanel.Dock="Right" Orientation="Horizontal" VerticalAlignment="Center"/>
-                                        <StackPanel Style="{StaticResource RowLabel}"><TextBlock Text="Bildschirm" Style="{StaticResource RowTitle}"/></StackPanel>
+                                        <StackPanel Style="{StaticResource RowLabel}"><TextBlock Text="{DynamicResource L.Monitor}" Style="{StaticResource RowTitle}"/></StackPanel>
                                     </DockPanel>
                                 </StackPanel>
                             </Border>
@@ -189,7 +189,7 @@
                     <!-- Quellen -->
                     <ScrollViewer x:Name="PageSources" VerticalScrollBarVisibility="Auto" Visibility="Collapsed">
                         <StackPanel Style="{StaticResource PageContent}">
-                            <TextBlock Text="Quellen" Style="{StaticResource PageTitle}"/>
+                            <TextBlock Text="{DynamicResource L.Sources}" Style="{StaticResource PageTitle}"/>
                             <Border Style="{StaticResource Group}">
                                 <StackPanel x:Name="SourcesGroup"/>
                             </Border>
@@ -203,19 +203,19 @@
                                 <Button DockPanel.Dock="Right" Style="{StaticResource AccentButton}" VerticalAlignment="Center" Click="AddHotkey_Click">
                                     <StackPanel Orientation="Horizontal">
                                         <TextBlock Text="&#xE710;" FontFamily="{StaticResource IconFont}" FontSize="12" VerticalAlignment="Center" Margin="0,0,8,0"/>
-                                        <TextBlock Text="Hinzufügen" VerticalAlignment="Center"/>
+                                        <TextBlock Text="{DynamicResource L.Add}" VerticalAlignment="Center"/>
                                     </StackPanel>
                                 </Button>
-                                <TextBlock Text="Tastenkürzel" Style="{StaticResource PageTitle}" Margin="2,0,0,0"/>
+                                <TextBlock Text="{DynamicResource L.Hotkeys}" Style="{StaticResource PageTitle}" Margin="2,0,0,0"/>
                             </DockPanel>
                             <Border Style="{StaticResource Group}" Margin="0,0,0,24">
                                 <DockPanel Style="{StaticResource Row}">
                                     <TextBlock Text="&#xE768;" Style="{StaticResource RowIcon}"/>
                                     <ToggleButton x:Name="ButtonsSwitch" DockPanel.Dock="Right" Style="{StaticResource ToggleSwitch}" Click="Setting_Click" VerticalAlignment="Center"/>
-                                    <StackPanel Style="{StaticResource RowLabel}"><TextBlock Text="Steuerknöpfe standardmäßig anzeigen" Style="{StaticResource RowTitle}"/></StackPanel>
+                                    <StackPanel Style="{StaticResource RowLabel}"><TextBlock Text="{DynamicResource L.ShowButtons}" Style="{StaticResource RowTitle}"/></StackPanel>
                                 </DockPanel>
                             </Border>
-                            <TextBlock Text="Widget: nur wenn die Maus über dem Widget ist. Global: überall in Windows." Style="{StaticResource PageHint}" TextWrapping="Wrap" Margin="2,0,0,12"/>
+                            <TextBlock Text="{DynamicResource L.HotkeysHint}" Style="{StaticResource PageHint}" TextWrapping="Wrap" Margin="2,0,0,12"/>
                             <Border Style="{StaticResource Group}">
                                 <StackPanel x:Name="HotkeysGroup"/>
                             </Border>
@@ -225,41 +225,54 @@
                     <!-- System -->
                     <ScrollViewer x:Name="PageSystem" VerticalScrollBarVisibility="Auto" Visibility="Collapsed">
                         <StackPanel Style="{StaticResource PageContent}">
-                            <TextBlock Text="System" Style="{StaticResource PageTitle}"/>
+                            <TextBlock Text="{DynamicResource L.System}" Style="{StaticResource PageTitle}"/>
                             <Border Style="{StaticResource Group}">
                                 <StackPanel>
                                     <DockPanel Style="{StaticResource Row}">
+                                        <TextBlock Text="&#xF2B7;" Style="{StaticResource RowIcon}"/>
+                                        <StackPanel DockPanel.Dock="Right" Orientation="Horizontal" VerticalAlignment="Center">
+                                            <RadioButton x:Name="LangAuto" GroupName="Language" Style="{StaticResource Segment}"
+                                                         Content="{DynamicResource L.LangAuto}" Click="Language_Click" Margin="0,0,6,0"/>
+                                            <RadioButton x:Name="LangDe" GroupName="Language" Style="{StaticResource Segment}"
+                                                         Content="Deutsch" Click="Language_Click" Margin="0,0,6,0"/>
+                                            <RadioButton x:Name="LangEn" GroupName="Language" Style="{StaticResource Segment}"
+                                                         Content="English" Click="Language_Click" Margin="0"/>
+                                        </StackPanel>
+                                        <StackPanel Style="{StaticResource RowLabel}"><TextBlock Text="{DynamicResource L.Language}" Style="{StaticResource RowTitle}"/></StackPanel>
+                                    </DockPanel>
+                                    <Border Style="{StaticResource Sep}"/>
+                                    <DockPanel Style="{StaticResource Row}">
                                         <TextBlock Text="&#xE7E8;" Style="{StaticResource RowIcon}"/>
                                         <ToggleButton x:Name="AutostartSwitch" DockPanel.Dock="Right" Style="{StaticResource ToggleSwitch}" Click="Autostart_Click" VerticalAlignment="Center"/>
-                                        <StackPanel Style="{StaticResource RowLabel}"><TextBlock Text="Mit Windows starten" Style="{StaticResource RowTitle}"/></StackPanel>
+                                        <StackPanel Style="{StaticResource RowLabel}"><TextBlock Text="{DynamicResource L.Autostart}" Style="{StaticResource RowTitle}"/></StackPanel>
                                     </DockPanel>
                                     <Border Style="{StaticResource Sep}"/>
                                     <DockPanel Style="{StaticResource Row}">
                                         <TextBlock Text="&#xE895;" Style="{StaticResource RowIcon}"/>
                                         <ToggleButton x:Name="UpdatesSwitch" DockPanel.Dock="Right" Style="{StaticResource ToggleSwitch}" Click="Setting_Click" VerticalAlignment="Center"/>
                                         <StackPanel Style="{StaticResource RowLabel}">
-                                            <TextBlock Text="Nach Updates suchen" Style="{StaticResource RowTitle}"/>
-                                            <TextBlock Text="Beim Start auf GitHub prüfen" Style="{StaticResource RowDesc}"/>
+                                            <TextBlock Text="{DynamicResource L.Updates}" Style="{StaticResource RowTitle}"/>
+                                            <TextBlock Text="{DynamicResource L.UpdatesDesc}" Style="{StaticResource RowDesc}"/>
                                         </StackPanel>
                                     </DockPanel>
                                     <Border Style="{StaticResource Sep}"/>
                                     <DockPanel Style="{StaticResource Row}">
                                         <TextBlock Text="&#xE8C8;" Style="{StaticResource RowIcon}"/>
                                         <StackPanel DockPanel.Dock="Right" Orientation="Horizontal" VerticalAlignment="Center">
-                                            <Button Style="{StaticResource TextButton}" Content="Exportieren" BorderThickness="1" Margin="0,0,6,0" Click="Export_Click"/>
-                                            <Button Style="{StaticResource TextButton}" Content="Importieren" BorderThickness="1" Click="Import_Click"/>
+                                            <Button Style="{StaticResource TextButton}" Content="{DynamicResource L.Export}" BorderThickness="1" Margin="0,0,6,0" Click="Export_Click"/>
+                                            <Button Style="{StaticResource TextButton}" Content="{DynamicResource L.Import}" BorderThickness="1" Click="Import_Click"/>
                                         </StackPanel>
                                         <StackPanel Style="{StaticResource RowLabel}">
-                                            <TextBlock Text="Einstellungen sichern" Style="{StaticResource RowTitle}"/>
-                                            <TextBlock x:Name="BackupStatus" Text="Als Datei speichern oder laden" Style="{StaticResource RowDesc}"/>
+                                            <TextBlock Text="{DynamicResource L.Backup}" Style="{StaticResource RowTitle}"/>
+                                            <TextBlock x:Name="BackupStatus" Text="{DynamicResource L.BackupDesc}" Style="{StaticResource RowDesc}"/>
                                         </StackPanel>
                                     </DockPanel>
                                     <Border Style="{StaticResource Sep}"/>
                                     <DockPanel Style="{StaticResource Row}">
                                         <TextBlock Text="&#xE711;" Style="{StaticResource RowIcon}"/>
-                                        <Button DockPanel.Dock="Right" Style="{StaticResource TextButton}" Content="Beenden"
+                                        <Button DockPanel.Dock="Right" Style="{StaticResource TextButton}" Content="{DynamicResource L.Quit}"
                                                 BorderThickness="1" VerticalAlignment="Center" Click="Quit_Click"/>
-                                        <StackPanel Style="{StaticResource RowLabel}"><TextBlock Text="Widget beenden" Style="{StaticResource RowTitle}"/></StackPanel>
+                                        <StackPanel Style="{StaticResource RowLabel}"><TextBlock Text="{DynamicResource L.QuitWidget}" Style="{StaticResource RowTitle}"/></StackPanel>
                                     </DockPanel>
                                 </StackPanel>
                             </Border>
@@ -269,7 +282,7 @@
                     <!-- Über -->
                     <ScrollViewer x:Name="PageAbout" VerticalScrollBarVisibility="Auto" Visibility="Collapsed">
                         <StackPanel Style="{StaticResource PageContent}">
-                            <TextBlock Text="Über" Style="{StaticResource PageTitle}"/>
+                            <TextBlock Text="{DynamicResource L.About}" Style="{StaticResource PageTitle}"/>
                             <Border Style="{StaticResource Group}" Padding="22">
                                 <DockPanel>
                                     <Image Source="app.png" Width="60" Height="60" RenderOptions.BitmapScalingMode="HighQuality"/>

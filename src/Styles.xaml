@@ -435,7 +435,7 @@
             <Setter.Value>
                 <ControlTemplate TargetType="ToggleButton">
                     <StackPanel Orientation="Horizontal" Background="Transparent">
-                        <TextBlock x:Name="label" Text="Aus" FontSize="13" Foreground="{DynamicResource Fg}"
+                        <TextBlock x:Name="label" Text="{DynamicResource L.Off}" FontSize="13" Foreground="{DynamicResource Fg}"
                                    VerticalAlignment="Center" Margin="0,0,12,0" MinWidth="24" TextAlignment="Right"/>
                         <Grid Width="40" Height="20">
                             <Border CornerRadius="10" BorderThickness="1" BorderBrush="{DynamicResource FgSecondary}"/>
@@ -454,7 +454,7 @@
                     </StackPanel>
                     <ControlTemplate.Triggers>
                         <Trigger Property="IsChecked" Value="True">
-                            <Setter TargetName="label" Property="Text" Value="Ein"/>
+                            <Setter TargetName="label" Property="Text" Value="{DynamicResource L.On}"/>
                             <Trigger.EnterActions>
                                 <BeginStoryboard>
                                     <Storyboard>

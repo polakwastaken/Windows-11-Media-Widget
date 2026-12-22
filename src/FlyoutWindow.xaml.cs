@@ -297,7 +297,7 @@ namespace MediaWidget
             else ApplyTrack();
 
             var src = m.Active;
-            SourceName.Text = src?.Name ?? "Medien";
+            SourceName.Text = src?.Name ?? Loc.T("Media");
             SourceIcon.Source = src?.Icon;
             SourceGlyph.Visibility = src?.Icon == null ? Visibility.Visible : Visibility.Collapsed;
             bool spotify = src?.IsSpotify == true;
@@ -315,9 +315,9 @@ namespace MediaWidget
             RepeatBtn.Content = m.RepeatMode == MediaPlaybackAutoRepeatMode.Track ? "" : "";
             RepeatBtn.ToolTip = m.RepeatMode switch
             {
-                MediaPlaybackAutoRepeatMode.List => "Wiederholen: Playlist",
-                MediaPlaybackAutoRepeatMode.Track => "Wiederholen: Titel",
-                _ => "Wiederholen: Aus"
+                MediaPlaybackAutoRepeatMode.List => Loc.T("RepeatList"),
+                MediaPlaybackAutoRepeatMode.Track => Loc.T("RepeatTrack"),
+                _ => Loc.T("RepeatOff")
             };
 
             TimelineSlider.IsEnabled = m.CanSeek;
@@ -331,7 +331,7 @@ namespace MediaWidget
         {
             var m = App.Media;
             Anim.StopMarquee(TitleText);
-            TitleText.Text = string.IsNullOrWhiteSpace(m.Title) ? (m.Active?.Name ?? "Medien") : m.Title;
+            TitleText.Text = string.IsNullOrWhiteSpace(m.Title) ? (m.Active?.Name ?? Loc.T("Media")) : m.Title;
             ArtistText.Text = m.Artist;
             Cover.Source = m.Cover;
         }
@@ -390,7 +390,7 @@ namespace MediaWidget
                     icon.Children.Add(Glyph("", 14, "FgSecondary"));
 
                 var name = new TextBlock { Text = src.Name, FontSize = 13, FontWeight = active ? FontWeights.SemiBold : FontWeights.Normal, TextTrimming = TextTrimming.CharacterEllipsis };
-                var sub = new TextBlock { Text = string.IsNullOrWhiteSpace(src.Title) ? (src.IsPlaying ? "Spielt" : "Pausiert") : src.Title, FontSize = 11, TextTrimming = TextTrimming.CharacterEllipsis };
+                var sub = new TextBlock { Text = string.IsNullOrWhiteSpace(src.Title) ? (src.IsPlaying ? Loc.T("Playing") : Loc.T("Paused")) : src.Title, FontSize = 11, TextTrimming = TextTrimming.CharacterEllipsis };
                 sub.SetResourceReference(TextBlock.ForegroundProperty, "FgSecondary");
                 var text = new StackPanel { Margin = new Thickness(12, 0, 8, 0), VerticalAlignment = VerticalAlignment.Center };
                 text.Children.Add(name);
@@ -427,7 +427,7 @@ namespace MediaWidget
 
             if (SourcesList.Children.Count == 0)
             {
-                var none = new TextBlock { Text = "Keine weiteren Quellen", FontSize = 12, Margin = new Thickness(0, 4, 0, 4) };
+                var none = new TextBlock { Text = Loc.T("NoOtherSources"), FontSize = 12, Margin = new Thickness(0, 4, 0, 4) };
                 none.SetResourceReference(TextBlock.ForegroundProperty, "FgSecondary");
                 SourcesList.Children.Add(none);
             }

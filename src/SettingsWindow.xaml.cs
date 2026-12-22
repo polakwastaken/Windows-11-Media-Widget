@@ -32,6 +32,9 @@ namespace MediaWidget
             PlaceLeft.IsChecked = s.Placement is not ("Right" or "Start");
             PlaceStart.IsChecked = s.Placement == "Start";
             PlaceRight.IsChecked = s.Placement == "Right";
+            LangDe.IsChecked = s.Language == "de";
+            LangEn.IsChecked = s.Language == "en";
+            LangAuto.IsChecked = s.Language is not ("de" or "en");
             BuildMonitorList();
             BuildSourcesList();
             BuildHotkeysList();
@@ -136,7 +139,7 @@ namespace MediaWidget
                 var rb = new RadioButton
                 {
                     GroupName = "Monitor",
-                    Content = sc.Primary ? $"{i + 1} · Haupt" : $"{i + 1}",
+                    Content = sc.Primary ? Loc.F("MainMonitor", i + 1) : $"{i + 1}",
                     Tag = sc.Primary ? "" : sc.DeviceName,
                     IsChecked = isChecked,
                     Margin = new Thickness(i == 0 ? 0 : 6, 0, 0, 0)
@@ -195,7 +198,7 @@ namespace MediaWidget
 
             foreach (var id in known) AddSourceRow(id);
             if (known.Count == 0)
-                SourcesGroup.Children.Add(NewRow(IconGlyph(""), null, "Noch keine Quellen erkannt"));
+                SourcesGroup.Children.Add(NewRow(IconGlyph(""), null, Loc.T("NoSources")));
             UpdateSourcesList();
         }
 
@@ -251,7 +254,7 @@ namespace MediaWidget
                 bool hidden = App.Settings.IsHidden(id);
 
                 r.Title.Text = src?.Name ?? storedName;
-                r.Desc.Text = hidden ? "Ausgeblendet" : src == null ? "Nicht geöffnet" : src.IsPlaying ? "Spielt gerade" : "Geöffnet";
+                r.Desc.Text = hidden ? Loc.T("SrcHidden") : src == null ? Loc.T("SrcNotOpen") : src.IsPlaying ? Loc.T("SrcPlaying") : Loc.T("SrcOpen");
                 if (r.Toggle.IsChecked != !hidden) r.Toggle.IsChecked = !hidden;
 
                 var icon = src?.Icon ?? SourceInfo.CachedIcon(id);
@@ -281,16 +284,16 @@ namespace MediaWidget
 
             if (list.Count == 0)
             {
-                var empty = NewRow(IconGlyph(""), null, "Keine Tastenkürzel", "Mit „Hinzufügen“ ein eigenes Kürzel anlegen");
+                var empty = NewRow(IconGlyph(""), null, Loc.T("NoHotkeys"), Loc.T("NoHotkeysDesc"));
                 HotkeysGroup.Children.Add(empty);
             }
         }
 
         private static string ScopeTip(HotkeyBinding b) => b.Global
             ? (b.BlocksNormalUse
-                ? "Global: funktioniert überall in Windows. Achtung: ohne Strg/Alt/Umschalt/Win ist diese Taste bzw. das Mausrad dann in keinem Programm mehr normal nutzbar"
-                : "Global: funktioniert überall in Windows")
-            : "Widget: funktioniert nur, wenn die Maus über dem Widget oder dem Menü ist";
+                ? Loc.T("ScopeGlobalWarn")
+                : Loc.T("ScopeGlobal"))
+            : Loc.T("ScopeWidget");
 
         private DockPanel CreateHotkeyRow(HotkeyBinding b)
         {
@@ -307,7 +310,7 @@ namespace MediaWidget
             keyBtn.Content = new TextBlock { Text = b.KeyText, HorizontalAlignment = HorizontalAlignment.Center, TextTrimming = TextTrimming.CharacterEllipsis, ToolTip = b.KeyText };
             keyBtn.Click += (_, _) => StartCapture(b, keyBtn);
 
-            var delBtn = new Button { Content = "", Margin = new Thickness(6, 0, -6, 0), ToolTip = "Entfernen" };
+            var delBtn = new Button { Content = "", Margin = new Thickness(6, 0, -6, 0), ToolTip = Loc.T("Remove") };
             delBtn.SetResourceReference(StyleProperty, "IconButtonLarge");
             delBtn.Click += (_, _) =>
             {
@@ -394,246 +397,6 @@ namespace MediaWidget
             Anim.FadeIn(row, 260);
         }
 
-        public async System.Threading.Tasks.Task RunHotkeyTestAsync()
-        {
-            var original = App.Settings.Hotkeys;
-            App.Settings.Hotkeys = new System.Collections.Generic.List<HotkeyBinding>();
-            NavHotkeys.IsChecked = true;
-            Activate();
-            await System.Threading.Tasks.Task.Delay(800);
-
-            var hwnd = new System.Windows.Interop.WindowInteropHelper(this).Handle;
-            if (InputSim.Foreground() != hwnd)
-            {
-                InputSim.BringToFront(hwnd);
-                await System.Threading.Tasks.Task.Delay(400);
-            }
-            if (InputSim.Foreground() != hwnd)
-            {
-                App.Log("ABBRUCH: Einstellungsfenster ist nicht im Vordergrund");
-                App.Settings.Hotkeys = original;
-                return;
-            }
-
-            var cases = new (string name, HotkeyAction action, ushort[] mods, ushort key, int wheel, bool repeat, string expect)[]
-            {
-                ("Strg+Alt+P", HotkeyAction.PlayPause, new ushort[] { 0x11, 0x12 }, 0x50, 0, false, "Strg + Alt + P"),
-                ("Strg+Umschalt+F5", HotkeyAction.Next, new ushort[] { 0x11, 0x10 }, 0x74, 0, false, "Strg + Umschalt + F5"),
-                ("Alt+E", HotkeyAction.Previous, new ushort[] { 0x12 }, 0x45, 0, false, "Alt + E"),
-                ("Strg+Pfeil rechts", HotkeyAction.VolumeUp, new ushort[] { 0x11 }, 0x27, 0, false, "Strg + →"),
-                ("Strg+Alt+Umschalt+M (gehalten)", HotkeyAction.Mute, new ushort[] { 0x11, 0x12, 0x10 }, 0x4D, 0, true, "Strg + Alt + Umschalt + M"),
-                ("Strg+7", HotkeyAction.VolumeDown, new ushort[] { 0x11 }, 0x37, 0, false, "Strg + 7"),
-                ("E allein", HotkeyAction.ToggleMenu, Array.Empty<ushort>(), 0x45, 0, false, "E"),
-                ("Strg+Alt+Q = AltGr @ (abgelehnt, nur DE-Layout)", HotkeyAction.ToggleMenu, new ushort[] { 0x11, 0x12 }, 0x51, 0, false,
-                    Native.AltGrChar(0x51) != null ? "Kürzel festlegen" : "Strg + Alt + Q"),
-                ("Alt+Mausrad 3 Raster", HotkeyAction.VolumeWheel, new ushort[] { 0x12 }, 0, 3, false, "Alt + Mausrad"),
-                ("Strg+Mausrad runter", HotkeyAction.NextSource, new ushort[] { 0x11 }, 0, -2, false, "Strg + Mausrad runter"),
-                ("Mausrad hoch allein (nur Widget)", HotkeyAction.Mute, Array.Empty<ushort>(), 0, 1, false, "Mausrad hoch")
-            };
-
-            var r = Native.WindowRect(hwnd);
-            var cursorBefore = InputSim.Cursor();
-            InputSim.MoveCursor((r.Left + r.Right) / 2, (r.Top + r.Bottom) / 2);
-
-            var bindings = new System.Collections.Generic.List<HotkeyBinding>();
-            int ok = 0;
-            foreach (var c in cases)
-            {
-                var b = new HotkeyBinding { Action = c.action, Global = true };
-                App.Settings.Hotkeys.Add(b);
-                bindings.Add(b);
-                BuildHotkeysList();
-                StartCapture(b, new Button { Content = new TextBlock() });
-                await System.Threading.Tasks.Task.Delay(350);
-
-                foreach (var m in c.mods) { InputSim.Key(m, false); await System.Threading.Tasks.Task.Delay(30); }
-                if (c.key != 0)
-                {
-                    InputSim.Key(c.key, false);
-                    if (c.repeat)
-                    {
-                        await System.Threading.Tasks.Task.Delay(40);
-                        InputSim.Key(c.key, false);
-                        await System.Threading.Tasks.Task.Delay(40);
-                        InputSim.Key(c.key, false);
-                    }
-                    await System.Threading.Tasks.Task.Delay(30);
-                    InputSim.Key(c.key, true);
-                }
-                else
-                {
-                    for (int i = 0; i < Math.Abs(c.wheel); i++)
-                    {
-                        InputSim.Wheel(c.wheel > 0 ? 120 : -120);
-                        await System.Threading.Tasks.Task.Delay(40);
-                    }
-                }
-                for (int i = c.mods.Length - 1; i >= 0; i--) { InputSim.Key(c.mods[i], true); await System.Threading.Tasks.Task.Delay(30); }
-                await System.Threading.Tasks.Task.Delay(450);
-
-                bool pass = b.KeyText == c.expect;
-                if (pass) ok++;
-                App.Log($"[Aufnahme {c.name}] erkannt='{b.KeyText}' erwartet='{c.expect}' -> {(pass ? "OK" : "FEHLER")}");
-                if (_capturing != null) CancelCapture();
-            }
-            App.Log($"Aufnahme: {ok}/{cases.Length} korrekt");
-
-            App.ApplyHotkeys();
-            await System.Threading.Tasks.Task.Delay(400);
-            foreach (var b in bindings)
-                if (App.HotkeyService?.Failed(b) == true) App.Log($"Nicht registrierbar (belegt): {b.KeyText}");
-
-            App.Log("Auslösen:");
-            foreach (var c in cases)
-            {
-                if (c.expect == "Kürzel festlegen") continue;
-                App.Log($"  drücke {c.name}");
-                foreach (var m in c.mods) { InputSim.Key(m, false); await System.Threading.Tasks.Task.Delay(30); }
-                if (c.key != 0)
-                {
-                    InputSim.Key(c.key, false);
-                    await System.Threading.Tasks.Task.Delay(30);
-                    InputSim.Key(c.key, true);
-                }
-                else
-                {
-                    InputSim.Wheel(c.wheel > 0 ? 120 : -120);
-                    await System.Threading.Tasks.Task.Delay(40);
-                    InputSim.Wheel(c.wheel > 0 ? 120 : -120);
-                }
-                for (int i = c.mods.Length - 1; i >= 0; i--) { InputSim.Key(c.mods[i], true); await System.Threading.Tasks.Task.Delay(30); }
-                await System.Threading.Tasks.Task.Delay(400);
-            }
-
-            void SetScope(bool keyboardGlobal, bool wheelGlobal)
-            {
-                foreach (var b in bindings)
-                {
-                    if (b.Key == 0x50) b.Global = keyboardGlobal;
-                    else if (b.Key == MouseHook.WheelAny) b.Global = wheelGlobal;
-                    else if (!(b.Modifiers == 0 && b.Key == MouseHook.WheelUp)) b.Global = true;
-                }
-                App.ApplyHotkeys();
-            }
-            async System.Threading.Tasks.Task<int> PressAsync()
-            {
-                int before = Hotkeys.FiredCount;
-                InputSim.Key(0x11, false); InputSim.Key(0x12, false);
-                InputSim.Key(0x50, false); await System.Threading.Tasks.Task.Delay(30); InputSim.Key(0x50, true);
-                InputSim.Key(0x12, true); InputSim.Key(0x11, true);
-                await System.Threading.Tasks.Task.Delay(100);
-                InputSim.Key(0x12, false);
-                InputSim.Wheel(120);
-                await System.Threading.Tasks.Task.Delay(40);
-                InputSim.Key(0x12, true);
-                await System.Threading.Tasks.Task.Delay(400);
-                return Hotkeys.FiredCount - before;
-            }
-            async System.Threading.Tasks.Task<int> PlainWheelAsync()
-            {
-                int before = Hotkeys.FiredCount;
-                InputSim.Wheel(120);
-                await System.Threading.Tasks.Task.Delay(400);
-                return Hotkeys.FiredCount - before;
-            }
-            var plain = bindings.Find(b => b.Modifiers == 0 && b.Key == MouseHook.WheelUp);
-            if (plain != null)
-            {
-                plain.Global = true;
-                bool canGlobal = plain.EffectiveGlobal;
-                App.Log($"[Mausrad allein global möglich] {canGlobal} -> {(canGlobal ? "OK" : "FEHLER")}");
-                plain.Global = false;
-            }
-
-            SetScope(keyboardGlobal: false, wheelGlobal: true);
-            int plainOutside = await PlainWheelAsync();
-            App.Log($"[Mausrad allein außerhalb] ausgelöst={plainOutside} erwartet=0 -> {(plainOutside == 0 ? "OK" : "FEHLER")}");
-            int mixed = await PressAsync();
-            App.Log($"[Nur-Widget gemischt, außerhalb] ausgelöst={mixed} erwartet=1 -> {(mixed == 1 ? "OK" : "FEHLER")}");
-            SetScope(keyboardGlobal: true, wheelGlobal: false);
-            mixed = await PressAsync();
-            App.Log($"[Nur-Widget gemischt umgekehrt, außerhalb] ausgelöst={mixed} erwartet=1 -> {(mixed == 1 ? "OK" : "FEHLER")}");
-            SetScope(keyboardGlobal: false, wheelGlobal: false);
-            int outside = await PressAsync();
-            App.Log($"[Nur-Widget außerhalb] ausgelöst={outside} erwartet=0 -> {(outside == 0 ? "OK" : "FEHLER")}");
-            if (App.Widget?.IsVisible == true)
-            {
-                var w = App.Widget.ScreenRect;
-                InputSim.MoveCursor((w.Left + w.Right) / 2, (w.Top + w.Bottom) / 2);
-                await System.Threading.Tasks.Task.Delay(300);
-                App.HotkeyService?.RefreshHover();
-                int inside = await PressAsync();
-                App.Log($"[Nur-Widget über Widget] ausgelöst={inside} erwartet=2 -> {(inside == 2 ? "OK" : "FEHLER")}");
-                int plainInside = await PlainWheelAsync();
-                App.Log($"[Mausrad allein über Widget] ausgelöst={plainInside} erwartet=1 -> {(plainInside == 1 ? "OK" : "FEHLER")}");
-            }
-            else App.Log("[Nur-Widget über Widget] übersprungen – Widget nicht sichtbar");
-
-            InputSim.MoveCursor((r.Left + r.Right) / 2, (r.Top + r.Bottom) / 2);
-            InputSim.BringToFront(hwnd);
-            await System.Threading.Tasks.Task.Delay(300);
-            async System.Threading.Tasks.Task<string> CaptureAsync(HotkeyBinding target, Func<System.Threading.Tasks.Task> press)
-            {
-                App.Settings.Hotkeys.Add(target);
-                bindings.Add(target);
-                BuildHotkeysList();
-                StartCapture(target, new Button { Content = new TextBlock() });
-                await System.Threading.Tasks.Task.Delay(350);
-                await press();
-                await System.Threading.Tasks.Task.Delay(450);
-                if (_capturing != null) CancelCapture();
-                return target.KeyText;
-            }
-            async System.Threading.Tasks.Task KLAsync()
-            {
-                InputSim.Key(0x4B, false); await System.Threading.Tasks.Task.Delay(60);
-                InputSim.Key(0x4C, false); await System.Threading.Tasks.Task.Delay(30);
-                InputSim.Key(0x4C, true); await System.Threading.Tasks.Task.Delay(30);
-                InputSim.Key(0x4B, true);
-            }
-            var combo = new HotkeyBinding { Action = HotkeyAction.Next, Global = true };
-            string comboText = await CaptureAsync(combo, KLAsync);
-            App.Log($"[Aufnahme K halten + L] erkannt='{comboText}' erwartet='K + L' -> {(comboText == "K + L" ? "OK" : "FEHLER")}");
-            var single = new HotkeyBinding { Action = HotkeyAction.Previous, Global = true };
-            string singleText = await CaptureAsync(single, async () => { InputSim.Key(0x4A, false); await System.Threading.Tasks.Task.Delay(30); InputSim.Key(0x4A, true); });
-            App.Log($"[Aufnahme J allein] erkannt='{singleText}' erwartet='J' -> {(singleText == "J" ? "OK" : "FEHLER")}");
-
-            App.ApplyHotkeys();
-            await System.Threading.Tasks.Task.Delay(400);
-            string seen = "";
-            KeyEventHandler spy = (_, e) => { if (!e.IsRepeat && e.Key is Key.K or Key.L) seen += e.Key; };
-            PreviewKeyDown += spy;
-            int f0 = Hotkeys.FiredCount;
-            await KLAsync();
-            await System.Threading.Tasks.Task.Delay(400);
-            int comboFired = Hotkeys.FiredCount - f0;
-            App.Log($"[K + L auslösen] ausgelöst={comboFired} erwartet=1, beim Programm angekommen='{seen}' erwartet='' -> {(comboFired == 1 && seen == "" ? "OK" : "FEHLER")}");
-            seen = "";
-            f0 = Hotkeys.FiredCount;
-            InputSim.Key(0x4B, false); await System.Threading.Tasks.Task.Delay(30); InputSim.Key(0x4B, true);
-            await System.Threading.Tasks.Task.Delay(400);
-            int prefixFired = Hotkeys.FiredCount - f0;
-            App.Log($"[K allein (Vorschalt-Taste)] ausgelöst={prefixFired} erwartet=0, angekommen='{seen}' erwartet='K' -> {(prefixFired == 0 && seen == "K" ? "OK" : "FEHLER")}");
-            seen = "";
-            InputSim.Key(0x4B, false); await System.Threading.Tasks.Task.Delay(40);
-            InputSim.Key(0x4D, false); await System.Threading.Tasks.Task.Delay(30); InputSim.Key(0x4D, true); await System.Threading.Tasks.Task.Delay(30);
-            InputSim.Key(0x4B, true);
-            await System.Threading.Tasks.Task.Delay(400);
-            App.Log($"[K + M (keine Kombi)] angekommen='{seen}' erwartet='K' (K kommt vor M an) -> {(seen == "K" ? "OK" : "FEHLER")}");
-            PreviewKeyDown -= spy;
-            f0 = Hotkeys.FiredCount;
-            InputSim.Key(0x4A, false); await System.Threading.Tasks.Task.Delay(30); InputSim.Key(0x4A, true);
-            await System.Threading.Tasks.Task.Delay(400);
-            int singleFired = Hotkeys.FiredCount - f0;
-            App.Log($"[J allein auslösen] ausgelöst={singleFired} erwartet=1 -> {(singleFired == 1 ? "OK" : "FEHLER")}");
-
-            InputSim.MoveCursor(cursorBefore.x, cursorBefore.y);
-            App.Settings.Hotkeys = original;
-            App.ApplyHotkeys();
-            BuildHotkeysList();
-            App.Log("Tastenkürzel-Test fertig");
-        }
-
         private void StartCapture(HotkeyBinding binding, Button button)
         {
             CancelCapture();
@@ -642,7 +405,7 @@ namespace MediaWidget
             _pendingKey = 0;
             App.HotkeyService?.Apply(Array.Empty<HotkeyBinding>());
             _ignoreWheelUntil = DateTime.Now.AddMilliseconds(250);
-            SetCaptureText(binding.Action == HotkeyAction.VolumeWheel ? "Taste halten + Mausrad drehen …" : "Tasten drücken …");
+            SetCaptureText(binding.Action == HotkeyAction.VolumeWheel ? Loc.T("HoldWheel") : Loc.T("PressKeys"));
             button.SetResourceReference(ForegroundProperty, "Accent");
         }
 
@@ -720,7 +483,7 @@ namespace MediaWidget
 
             if (_capturing.Action == HotkeyAction.VolumeWheel)
             {
-                SetCaptureText("Taste halten + Mausrad drehen …");
+                SetCaptureText(Loc.T("HoldWheel"));
                 return;
             }
 
@@ -733,7 +496,7 @@ namespace MediaWidget
 
             if (mods == (Hotkeys.ModControl | Hotkeys.ModAlt) && Native.AltGrChar(vk) is { } altGr)
             {
-                SetCaptureText($"Belegt AltGr-Zeichen „{altGr}“ – Umschalt dazunehmen");
+                SetCaptureText(Loc.F("AltGrBlocked", altGr));
                 return;
             }
 
@@ -753,7 +516,7 @@ namespace MediaWidget
                 return;
             }
             int mods = MouseHook.CurrentModifiers();
-            SetCaptureText(mods == 0 ? "Tasten drücken …" : HotkeyBinding.ModifierText(mods) + "…");
+            SetCaptureText(mods == 0 ? Loc.T("PressKeys") : HotkeyBinding.ModifierText(mods) + "…");
         }
 
         private DateTime _ignoreWheelUntil;
@@ -761,7 +524,6 @@ namespace MediaWidget
         private void OnPreviewMouseWheel(object sender, MouseWheelEventArgs e)
         {
             bool inGesture = DateTime.Now < _ignoreWheelUntil;
-            if (App.DryRun) App.Log($"  Mausrad-Ereignis: delta={e.Delta} erfassung={_capturing != null} geste={inGesture} mods={MouseHook.CurrentModifiers()}");
             if (_capturing == null)
             {
                 if (inGesture)
@@ -810,12 +572,12 @@ namespace MediaWidget
         private void UpdateAbout()
         {
             var v = Updater.Current;
-            VersionText.Text = $"Version {v.Major}.{v.Minor}.{v.Build}";
+            VersionText.Text = Loc.F("VersionX", $"{v.Major}.{v.Minor}.{v.Build}");
 
             if (!Updater.HasRepo)
             {
                 GitHubBtn.IsEnabled = false;
-                GitHubText.Text = "GitHub – folgt";
+                GitHubText.Text = Loc.T("GitHubSoon");
                 UpdateText.Visibility = Visibility.Collapsed;
                 return;
             }
@@ -823,16 +585,27 @@ namespace MediaWidget
             GitHubBtn.IsEnabled = true;
             if (Updater.UpdateAvailable)
             {
-                GitHubText.Text = "Update laden";
-                UpdateText.Text = $"Version {Updater.LatestVersion} ist verfügbar";
+                GitHubText.Text = Loc.T("DownloadUpdate");
+                UpdateText.Text = Loc.F("UpdateAvailable", Updater.LatestVersion);
                 UpdateText.Visibility = Visibility.Visible;
             }
             else
             {
                 GitHubText.Text = "GitHub";
-                UpdateText.Text = Updater.Checked ? "Aktuell" : "";
+                UpdateText.Text = Updater.Checked ? Loc.T("UpToDate") : "";
                 UpdateText.Visibility = Updater.Checked ? Visibility.Visible : Visibility.Collapsed;
             }
+        }
+
+        private void Language_Click(object sender, RoutedEventArgs e)
+        {
+            App.Settings.Language = LangDe.IsChecked == true ? "de" : LangEn.IsChecked == true ? "en" : "";
+            App.SettingsChanged();
+            Loc.Apply(App.Settings.Language);
+            BuildMonitorList();
+            BuildSourcesList();
+            BuildHotkeysList();
+            UpdateAbout();
         }
 
         private void Placement_Click(object sender, RoutedEventArgs e)
@@ -862,20 +635,20 @@ namespace MediaWidget
         {
             var dlg = new Microsoft.Win32.SaveFileDialog
             {
-                Title = "Einstellungen exportieren",
-                FileName = $"PolaksMediaWidget-Einstellungen-{DateTime.Now:yyyy-MM-dd}.json",
-                Filter = "Einstellungen (*.json)|*.json",
+                Title = Loc.T("ExportTitle"),
+                FileName = $"{Loc.T("SettingsFile")}-{DateTime.Now:yyyy-MM-dd}.json",
+                Filter = Loc.T("SettingsFilter"),
                 DefaultExt = ".json"
             };
             if (dlg.ShowDialog(this) != true) return;
             try
             {
                 App.Settings.Export(dlg.FileName);
-                BackupStatus.Text = "Exportiert";
+                BackupStatus.Text = Loc.T("Exported");
             }
             catch
             {
-                BackupStatus.Text = "Export fehlgeschlagen";
+                BackupStatus.Text = Loc.T("ExportFailed");
             }
         }
 
@@ -883,8 +656,8 @@ namespace MediaWidget
         {
             var dlg = new Microsoft.Win32.OpenFileDialog
             {
-                Title = "Einstellungen importieren",
-                Filter = "Einstellungen (*.json)|*.json"
+                Title = Loc.T("ImportTitle"),
+                Filter = Loc.T("SettingsFilter")
             };
             if (dlg.ShowDialog(this) != true) return;
             try
@@ -900,7 +673,7 @@ namespace MediaWidget
             }
             catch
             {
-                BackupStatus.Text = "Datei ungültig";
+                BackupStatus.Text = Loc.T("InvalidFile");
             }
         }
 

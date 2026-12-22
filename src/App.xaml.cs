@@ -11,9 +11,6 @@ namespace MediaWidget
         public const string AppName = "Polaks Media Widget";
         public const string GitHubUrl = "https://github.com/polakwastaken/Windows-11-Media-Widget";
         public static bool DebugLog { get; private set; }
-        public static string TestMonitor { get; private set; }
-        public static bool TestMode => TestMonitor != null;
-        public static bool DryRun { get; private set; }
 
         public static void Log(string text)
         {
@@ -67,17 +64,7 @@ namespace MediaWidget
             listener.Start();
 
             base.OnStartup(e);
-            DebugLog = Array.IndexOf(e.Args, "--debug") >= 0 || Array.IndexOf(e.Args, "--selftest") >= 0;
-            if (Array.IndexOf(e.Args, "--hotkeytest") >= 0)
-            {
-                DebugLog = true;
-                DryRun = true;
-            }
-            if (Array.IndexOf(e.Args, "--selftest-screen2") >= 0 || Array.IndexOf(e.Args, "--spamtest-screen2") >= 0 || Array.IndexOf(e.Args, "--menutest-screen2") >= 0)
-            {
-                DebugLog = true;
-                TestMonitor = Native.GetScreens().Find(s => !s.Primary)?.DeviceName ?? "";
-            }
+            DebugLog = Array.IndexOf(e.Args, "--debug") >= 0;
 
             DispatcherUnhandledException += (_, a) =>
             {
@@ -100,6 +87,7 @@ namespace MediaWidget
             };
 
             Settings = AppSettings.Load();
+            Loc.Apply(Settings.Language);
             AppSettings.RefreshAutostartPath();
             Theme.Apply();
             SystemEvents.UserPreferenceChanged += (_, a) =>
@@ -116,15 +104,6 @@ namespace MediaWidget
             if (Settings.CheckUpdates) _ = Updater.CheckAsync();
 
             if (Array.IndexOf(e.Args, "--settings") >= 0 || !silentArgs) OpenSettings();
-            if (DryRun)
-            {
-                OpenSettings();
-                await _settingsWindow.RunHotkeyTestAsync();
-            }
-            if (Array.IndexOf(e.Args, "--flyout") >= 0) await Widget.OpenFlyoutWhenReadyAsync();
-            if (Array.IndexOf(e.Args, "--menutest-screen2") >= 0) _ = Widget.RunMenuTestAsync();
-            else if (Array.IndexOf(e.Args, "--spamtest-screen2") >= 0) _ = Widget.RunSpamTestAsync();
-            else if (Array.IndexOf(e.Args, "--selftest") >= 0 || TestMode) _ = Widget.RunSelfTestAsync();
 
             await System.Threading.Tasks.Task.Delay(5000);
             Native.TrimMemory();

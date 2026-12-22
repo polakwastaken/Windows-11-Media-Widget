@@ -4,6 +4,7 @@ using System.Threading.Tasks;
 using System.Windows;
 using System.Windows.Automation;
 using System.Windows.Controls;
+using System.Windows.Controls.Primitives;
 using System.Windows.Input;
 using System.Windows.Interop;
 using System.Windows.Media;
@@ -133,6 +134,9 @@ namespace MediaWidget
 
             Closed += (_, _) => Cleanup();
 
+            if (App.Media.HasSession)
+                OnMediaChanged(MediaChange.Session | MediaChange.Track | MediaChange.Cover | MediaChange.Playback | MediaChange.Timeline | MediaChange.Sources);
+
             _ = InitLayoutAsync();
         }
 
@@ -155,7 +159,7 @@ namespace MediaWidget
             UpdateProgressState();
             if (App.Media != null) UpdateSilence();
 
-            if (_layoutReady && _layoutMonitor != (App.TestMonitor ?? s.Monitor))
+            if (_layoutReady && _layoutMonitor != s.Monitor)
                 _ = RelayoutAsync();
             else
                 PositionWindow();
@@ -232,7 +236,7 @@ namespace MediaWidget
             if (_audio.NeedsRefresh(proc)) _audio.Refresh(proc);
             if (!_audio.Available) return;
             _audio.Muted = !_audio.Muted;
-            ShowVolumeHint(_audio.Muted ? "🔇 Stumm" : "🔊 Ton an");
+            ShowVolumeHint(_audio.Muted ? Loc.T("Muted") : Loc.T("SoundOn"));
         }
 
         private void ShowVolumeHint(string text)
@@ -352,109 +356,6 @@ namespace MediaWidget
 
             if (change.HasFlag(MediaChange.Track) && !change.HasFlag(MediaChange.Session))
                 RevealTrack();
-        }
-
-        public async Task RunSpamTestAsync()
-        {
-            for (int i = 0; i < 100 && !IsVisible; i++) await Task.Delay(100);
-            await Task.Delay(9000);
-            var idle0 = System.Diagnostics.Process.GetCurrentProcess().TotalProcessorTime;
-            await Task.Delay(3900);
-            var idle1 = System.Diagnostics.Process.GetCurrentProcess().TotalProcessorTime;
-            App.Log($"Leerlauf CPU={(idle1 - idle0).TotalMilliseconds:0} ms in 3,9 s");
-
-            App.Log("Spam-Start");
-            var cpu0 = System.Diagnostics.Process.GetCurrentProcess().TotalProcessorTime;
-            for (int i = 0; i < 20; i++)
-            {
-                App.Media.SimulateTrack(i % 2 == 0 ? "Ein ziemlich langer Songtitel Nummer " + i : "Kurz " + i, "Künstler " + i);
-                await Task.Delay(120);
-            }
-            await Task.Delay(1500);
-            var cpu1 = System.Diagnostics.Process.GetCurrentProcess().TotalProcessorTime;
-            App.Log($"Spam-Ende CPU={(cpu1 - cpu0).TotalMilliseconds:0} ms in ~3,9 s");
-        }
-
-        public async Task RunSelfTestAsync()
-        {
-            for (int i = 0; i < 100 && !IsVisible; i++) await Task.Delay(100);
-
-            void State(string step)
-            {
-                var r = ScreenRect;
-                App.Log($"[{step}] sichtbar={IsVisible} hiding={_hiding} knöpfe={ButtonsPanel.IsVisible} knopfBreite={ButtonsPanel.ActualWidth:0} " +
-                        $"info={InfoArea.Visibility}/{InfoArea.ActualWidth:0} opacity={Opacity:0.00} revealing={_revealing} session={App.Media.HasSession} still={_silentHidden} rect=[{r.Left},{r.Top},{r.Right},{r.Bottom}]");
-            }
-
-            State("Start");
-
-            async Task Measure(string label, Action action)
-            {
-                var lefts = new System.Collections.Generic.List<int>();
-                var rights = new System.Collections.Generic.List<int>();
-                var until = DateTime.Now.AddMilliseconds(1600);
-                action();
-                while (DateTime.Now < until)
-                {
-                    var r = ScreenRect;
-                    lefts.Add(r.Left);
-                    rights.Add(r.Right);
-                    await Task.Delay(15);
-                }
-                int maxJump = 0;
-                for (int i = 1; i < lefts.Count; i++) maxJump = Math.Max(maxJump, Math.Abs(lefts[i] - lefts[i - 1]));
-                int rightMoves = 0;
-                for (int i = 1; i < rights.Count; i++) if (rights[i] != rights[i - 1]) rightMoves++;
-                App.Log($"[{label}] Messungen={lefts.Count} linkerRand {lefts[0]}→{lefts[^1]} größterSprung={maxJump}px rechterRandBewegt={rightMoves}x");
-            }
-
-            await Measure("Lang einblenden", () => App.Media.SimulateTrack("Ein sehr sehr langer Songtitel mit vielen Wörtern", "Künstler mit langem Namen"));
-            await Task.Delay(1000);
-            await Measure("Lang → Kurz", () => App.Media.SimulateTrack("Salt", "Ava Max"));
-            await Task.Delay(800);
-            await Measure("Kurz → Lang", () => App.Media.SimulateTrack("Noch ein wirklich extrem langer Titel zum Testen", "Irgendwer"));
-            await Task.Delay(5500);
-            State("Nach Lang/Kurz-Test");
-
-            for (int n = 1; n <= 3; n++)
-            {
-                OnMediaChanged(MediaChange.Track);
-                await Task.Delay(500);
-                State($"Wechsel {n} +0,5s");
-                await Task.Delay(2000);
-                State($"Wechsel {n} +2,5s");
-                await Task.Delay(3000);
-                State($"Wechsel {n} +5,5s");
-            }
-
-            OnMediaChanged(MediaChange.Track);
-            await Task.Delay(200);
-            OnMediaChanged(MediaChange.Track);
-            await Task.Delay(200);
-            OnMediaChanged(MediaChange.Track);
-            await Task.Delay(800);
-            State("Schnelle Wechsel +1,2s");
-            await Task.Delay(5000);
-            State("Schnelle Wechsel +6s");
-
-            OnMediaChanged(MediaChange.Track);
-            await Task.Delay(1500);
-            State("Wechsel vor Menü");
-            ToggleFlyout();
-            await Task.Delay(1500);
-            State("Menü offen");
-            _flyout?.HideFlyout();
-            await Task.Delay(1500);
-            State("Menü zu");
-
-            SetButtonsVisible(false);
-            await Task.Delay(800);
-            State("Knöpfe eingeklappt");
-            SetButtonsVisible(true);
-            await Task.Delay(800);
-            State("Knöpfe ausgeklappt");
-
-            App.Log("Selbsttest fertig");
         }
 
         private bool _revealing;
@@ -676,7 +577,7 @@ namespace MediaWidget
         {
             var m = App.Media;
             Anim.StopMarquee(TitleText);
-            TitleText.Text = string.IsNullOrWhiteSpace(m.Title) ? (m.Active?.Name ?? "Medien") : m.Title;
+            TitleText.Text = string.IsNullOrWhiteSpace(m.Title) ? (m.Active?.Name ?? Loc.T("Media")) : m.Title;
             if (_volumeHint == null) ArtistText.Text = m.Artist;
             UpdateArtistVisibility();
             Cover.Source = m.Cover;
@@ -687,12 +588,6 @@ namespace MediaWidget
         private void PlayPause_Click(object sender, RoutedEventArgs e) => App.Media.TogglePlayPause();
         private void Next_Click(object sender, RoutedEventArgs e) => App.Media.Next();
         private void Toggle_Click(object sender, RoutedEventArgs e) => SetButtonsVisible(!_buttonsVisible);
-
-        public async Task OpenFlyoutWhenReadyAsync()
-        {
-            for (int i = 0; i < 50 && !IsVisible; i++) await Task.Delay(100);
-            if (IsVisible) ToggleFlyout();
-        }
 
         private void InfoArea_Click(object sender, MouseButtonEventArgs e) => ToggleFlyout();
 
@@ -806,7 +701,7 @@ namespace MediaWidget
                 };
             }
 
-            bool silent = !App.TestMode && App.Settings.HideWhenPaused && App.Media.HasSession && !App.Media.IsPlaying;
+            bool silent = App.Settings.HideWhenPaused && App.Media.HasSession && !App.Media.IsPlaying;
             if (!silent)
             {
                 _silenceTimer.Stop();
@@ -875,17 +770,32 @@ namespace MediaWidget
 
         private bool _layoutBusy;
 
+        private bool _layoutPending;
+
         private async Task UpdateTaskbarLayoutAsync()
         {
-            if (_layoutBusy) return;
+            if (_layoutBusy)
+            {
+                _layoutPending = true;
+                return;
+            }
             _layoutBusy = true;
-            try { await UpdateTaskbarLayoutCoreAsync(); }
+            try
+            {
+                do
+                {
+                    _layoutPending = false;
+                    await UpdateTaskbarLayoutCoreAsync();
+                }
+                while (_layoutPending && !_cleanedUp);
+            }
             finally { _layoutBusy = false; }
+            PositionWindow();
         }
 
         private async Task UpdateTaskbarLayoutCoreAsync()
         {
-            string wanted = App.TestMonitor ?? App.Settings.Monitor;
+            string wanted = App.Settings.Monitor;
             var screens = Native.GetScreens();
             var target = screens.FirstOrDefault(s => s.DeviceName == wanted) ?? screens.FirstOrDefault(s => s.Primary);
             if (target == null) return;
@@ -1168,23 +1078,6 @@ namespace MediaWidget
         private KeyboardHook _menuEscHook;
         private (int x, int y)? _menuPendingClick;
 
-        public bool ContextMenuOpen => Root.ContextMenu?.IsOpen == true;
-
-        public async Task RunMenuTestAsync()
-        {
-            for (int i = 0; i < 100 && !IsVisible; i++) await Task.Delay(100);
-            await Task.Delay(1500);
-            for (int round = 1; round <= 2; round++)
-            {
-                Root.ContextMenu.PlacementTarget = Root;
-                Root.ContextMenu.IsOpen = true;
-                await Task.Delay(2000);
-                App.Log($"MENUTEST {round} nach 2s offen={ContextMenuOpen}");
-                for (int i = 0; i < 80 && ContextMenuOpen; i++) await Task.Delay(100);
-                App.Log($"MENUTEST {round} ende offen={ContextMenuOpen}");
-            }
-            App.Log("MENUTEST fertig");
-        }
 
         private void CloseMenuIfForegroundChanged()
         {
@@ -1198,11 +1091,17 @@ namespace MediaWidget
         private void BuildContextMenu()
         {
             var menu = new ContextMenu();
-            var open = new MenuItem { Header = "Menü öffnen" };
+            ContextMenuService.SetPlacement(Root, PlacementMode.Top);
+            ContextMenuService.SetPlacementTarget(Root, Root);
+            ContextMenuService.SetVerticalOffset(Root, -6);
+            var open = new MenuItem();
+            open.SetResourceReference(HeaderedItemsControl.HeaderProperty, "L.OpenMenu");
             open.Click += (_, _) => ToggleFlyout();
-            var settings = new MenuItem { Header = "Einstellungen" };
+            var settings = new MenuItem();
+            settings.SetResourceReference(HeaderedItemsControl.HeaderProperty, "L.Settings");
             settings.Click += (_, _) => App.OpenSettings();
-            var exit = new MenuItem { Header = "Beenden" };
+            var exit = new MenuItem();
+            exit.SetResourceReference(HeaderedItemsControl.HeaderProperty, "L.Quit");
             exit.Click += (_, _) => App.Quit();
             menu.Items.Add(open);
             menu.Items.Add(settings);
@@ -1246,6 +1145,7 @@ namespace MediaWidget
             menu.Opened += (_, _) =>
             {
                 _menuHwnd = (PresentationSource.FromVisual(menu) as HwndSource)?.Handle ?? IntPtr.Zero;
+                if (_menuHwnd != IntPtr.Zero) Native.MakeTopmost(_menuHwnd);
                 _menuForeground = InputSim.Foreground();
                 _menuEscHook ??= new KeyboardHook((vk, down) =>
                 {

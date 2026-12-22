@@ -29,14 +29,14 @@ namespace MediaWidget
         public string ActionName => Action switch
         {
             HotkeyAction.PlayPause => "Play / Pause",
-            HotkeyAction.Next => "Nächster Titel",
-            HotkeyAction.Previous => "Vorheriger Titel",
-            HotkeyAction.VolumeUp => "Lauter",
-            HotkeyAction.VolumeDown => "Leiser",
-            HotkeyAction.Mute => "Stumm",
-            HotkeyAction.ToggleMenu => "Menü öffnen",
-            HotkeyAction.NextSource => "Quelle wechseln",
-            HotkeyAction.VolumeWheel => "Lautstärke per Mausrad",
+            HotkeyAction.Next => Loc.T("ActNext"),
+            HotkeyAction.Previous => Loc.T("ActPrevious"),
+            HotkeyAction.VolumeUp => Loc.T("ActVolumeUp"),
+            HotkeyAction.VolumeDown => Loc.T("ActVolumeDown"),
+            HotkeyAction.Mute => Loc.T("ActMute"),
+            HotkeyAction.ToggleMenu => Loc.T("OpenMenu"),
+            HotkeyAction.NextSource => Loc.T("ActNextSource"),
+            HotkeyAction.VolumeWheel => Loc.T("ActVolumeWheel"),
             _ => Action.ToString()
         };
 
@@ -44,16 +44,16 @@ namespace MediaWidget
         {
             get
             {
-                if (Key == 0) return "Kürzel festlegen";
+                if (Key == 0) return Loc.T("SetHotkey");
                 var sb = new StringBuilder(ModifierText(Modifiers));
                 string mouse = Key switch
                 {
-                    MouseHook.WheelAny => "Mausrad",
-                    MouseHook.WheelUp => "Mausrad hoch",
-                    MouseHook.WheelDown => "Mausrad runter",
-                    MouseHook.MiddleButton => "Mittlere Maustaste",
-                    MouseHook.XButton1 => "Maustaste Zurück",
-                    MouseHook.XButton2 => "Maustaste Vor",
+                    MouseHook.WheelAny => Loc.T("Wheel"),
+                    MouseHook.WheelUp => Loc.T("WheelUp"),
+                    MouseHook.WheelDown => Loc.T("WheelDown"),
+                    MouseHook.MiddleButton => Loc.T("MiddleButton"),
+                    MouseHook.XButton1 => Loc.T("MouseBack"),
+                    MouseHook.XButton2 => Loc.T("MouseForward"),
                     _ => null
                 };
                 if (mouse != null) return sb.Append(mouse).ToString();
@@ -69,19 +69,19 @@ namespace MediaWidget
                 var k = KeyInterop.KeyFromVirtualKey(vk);
                 return k switch
                 {
-                    System.Windows.Input.Key.Space => "Leertaste",
+                    System.Windows.Input.Key.Space => Loc.T("Space"),
                     System.Windows.Input.Key.Left => "←",
                     System.Windows.Input.Key.Right => "→",
                     System.Windows.Input.Key.Up => "↑",
                     System.Windows.Input.Key.Down => "↓",
-                    System.Windows.Input.Key.MediaPlayPause => "Medien Play/Pause",
-                    System.Windows.Input.Key.MediaNextTrack => "Medien Weiter",
-                    System.Windows.Input.Key.MediaPreviousTrack => "Medien Zurück",
-                    System.Windows.Input.Key.MediaStop => "Medien Stopp",
-                    System.Windows.Input.Key.VolumeUp => "Lauter-Taste",
-                    System.Windows.Input.Key.VolumeDown => "Leiser-Taste",
-                    System.Windows.Input.Key.VolumeMute => "Stumm-Taste",
-                    System.Windows.Input.Key.Scroll => "Rollen",
+                    System.Windows.Input.Key.MediaPlayPause => Loc.T("MediaPlayPause"),
+                    System.Windows.Input.Key.MediaNextTrack => Loc.T("MediaNext"),
+                    System.Windows.Input.Key.MediaPreviousTrack => Loc.T("MediaPrevious"),
+                    System.Windows.Input.Key.MediaStop => Loc.T("MediaStop"),
+                    System.Windows.Input.Key.VolumeUp => Loc.T("VolumeUpKey"),
+                    System.Windows.Input.Key.VolumeDown => Loc.T("VolumeDownKey"),
+                    System.Windows.Input.Key.VolumeMute => Loc.T("VolumeMuteKey"),
+                    System.Windows.Input.Key.Scroll => Loc.T("ScrollLock"),
                     >= System.Windows.Input.Key.NumPad0 and <= System.Windows.Input.Key.NumPad9 => "Num " + ((int)k - (int)System.Windows.Input.Key.NumPad0),
                     >= System.Windows.Input.Key.D0 and <= System.Windows.Input.Key.D9 => ((int)k - (int)System.Windows.Input.Key.D0).ToString(),
                     _ => k.ToString()
@@ -93,9 +93,9 @@ namespace MediaWidget
         {
             var sb = new StringBuilder();
             if ((mods & Hotkeys.ModWin) != 0) sb.Append("Win + ");
-            if ((mods & Hotkeys.ModControl) != 0) sb.Append("Strg + ");
+            if ((mods & Hotkeys.ModControl) != 0) sb.Append(Loc.T("Ctrl"));
             if ((mods & Hotkeys.ModAlt) != 0) sb.Append("Alt + ");
-            if ((mods & Hotkeys.ModShift) != 0) sb.Append("Umschalt + ");
+            if ((mods & Hotkeys.ModShift) != 0) sb.Append(Loc.T("Shift"));
             return sb.ToString();
         }
 
@@ -163,7 +163,7 @@ namespace MediaWidget
                 if (b.Key == 0) continue;
                 if (active.Exists(o => Collides(o, b)))
                 {
-                    _problems[b] = "Doppelt vergeben";
+                    _problems[b] = Loc.T("UsedTwice");
                     continue;
                 }
                 active.Add(b);
@@ -182,7 +182,7 @@ namespace MediaWidget
                 var entry = new KeyEntry { Id = _keys.Count + 1, Mods = b.Modifiers, Key = b.Key, Action = b.Action, Global = b.EffectiveGlobal };
                 if (!Register(entry))
                 {
-                    _problems[b] = "Bereits belegt";
+                    _problems[b] = Loc.T("AlreadyUsed");
                     App.Log($"RegisterHotKey fehlgeschlagen für {b.KeyText} (Fehler {Marshal.GetLastWin32Error()})");
                     continue;
                 }
@@ -284,7 +284,6 @@ namespace MediaWidget
 
         public static volatile IntPtr IgnoredWindow;
 
-        public static int FiredCount;
 
         private static bool IsOverWidget(int x, int y)
         {
@@ -328,8 +327,7 @@ namespace MediaWidget
                 if (wheel)
                 {
                     float delta = key == MouseHook.WheelUp ? 0.02f : -0.02f;
-                    if (App.DryRun) { System.Threading.Interlocked.Increment(ref FiredCount); App.Log($"  AUSGELÖST: VolumeWheel {(delta > 0 ? "lauter" : "leiser")}"); }
-                    else _source.Dispatcher.BeginInvoke(() => App.Widget?.ChangeVolume(delta));
+                    _source.Dispatcher.BeginInvoke(() => App.Widget?.ChangeVolume(delta));
                 }
                 else
                 {
@@ -366,12 +364,6 @@ namespace MediaWidget
 
         private static void Execute(HotkeyAction action)
         {
-            if (App.DryRun)
-            {
-                System.Threading.Interlocked.Increment(ref FiredCount);
-                App.Log($"  AUSGELÖST: {action}");
-                return;
-            }
             try
             {
                 var m = App.Media;

@@ -1,5 +1,5 @@
 $ErrorActionPreference = 'Stop'
-$project = Join-Path $PSScriptRoot 'Quellcode\MediaWidget.csproj'
+$project = Join-Path $PSScriptRoot 'src\MediaWidget.csproj'
 $out = Join-Path $PSScriptRoot 'publish'
 
 Remove-Item $out -Recurse -Force -ErrorAction SilentlyContinue

@@ -20,6 +20,7 @@ namespace MediaWidget
         public string Placement { get; set; } = "Left";
 
         public string Monitor { get; set; } = "";
+        public string Language { get; set; } = "";
 
         public Dictionary<string, string> KnownSources { get; set; } = new();
         public List<string> HiddenSources { get; set; } = new();
@@ -64,7 +65,6 @@ namespace MediaWidget
 
         public void Save()
         {
-            if (App.DryRun) return;
             for (int attempt = 0; attempt < 3; attempt++)
             {
                 try
